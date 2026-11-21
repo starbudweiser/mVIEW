@@ -17,6 +17,18 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation {
         buildMenus()
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) { [self] in if !openedByFile && wm.controllers.isEmpty { wm.newWindow() } }
         NSApp.activate(ignoringOtherApps: true)
+        if let shot = ProcessInfo.processInfo.environment["MVIEW_SETTINGS_SHOT"] {   // essai : capture de la fenêtre de réglages, puis quitter
+            SettingsWindow.show()
+            DispatchQueue.main.asyncAfter(deadline: .now() + 1.0) {
+                for i in 0..<3 {
+                    if let w = NSApp.windows.first(where: { $0.title == L.t("set.title") }), let v = w.contentView?.superview {
+                        SettingsWindow.pickTab?(i); w.displayIfNeeded()
+                        if let rep = v.bitmapImageRepForCachingDisplay(in: v.bounds) { v.cacheDisplay(in: v.bounds, to: rep); try? rep.representation(using: .png, properties: [:])?.write(to: URL(fileURLWithPath: "\(shot)-\(i).png")) }
+                    }
+                }
+                exit(0)
+            }
+        }
         Timer.scheduledTimer(withTimeInterval: 3600, repeats: true) { _ in MainActor.assumeIsolated { Updater.shared.tick() } }
         DispatchQueue.main.asyncAfter(deadline: .now() + 8) { Updater.shared.tick() }
     }
