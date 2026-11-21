@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><title>mVIEW — Maquettes (comparaison des designs)</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--rr:16}
+body{font:13px/1.4 -apple-system,"SF Pro Text",system-ui,sans-serif;background:#0b0b0d;color:#eee;-webkit-font-smoothing:antialiased}
+.top{padding:18px 28px 6px;display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.top h1{font-size:20px;font-weight:700}.top .sub{color:#999}
+.tabs{display:flex;gap:6px;padding:10px 28px;flex-wrap:wrap}
+.tabs button{background:#222;color:#eee;border:0;padding:8px 16px;border-radius:999px;font:inherit;font-weight:500;cursor:pointer}
+.tabs button.on{background:#38bdf8;color:#06222e}
+.tools{display:flex;align-items:center;gap:14px;padding:4px 28px 12px;color:#aaa;flex-wrap:wrap}
+.tools input[type=range]{width:200px;accent-color:#38bdf8}
+.seg{display:inline-flex;background:#222;border-radius:999px;padding:3px}
+.seg button{border:0;background:none;color:#eee;font:inherit;padding:4px 14px;border-radius:999px;cursor:pointer}
+.seg button.on{background:#444}
+.tools output{color:#fff;font-weight:600;min-width:28px}
+.legend{color:#999;padding:0 28px 10px;max-width:1180px}
+.stage{padding:6px 28px 20px;overflow-x:auto}
+
+/* ---------- bureau ---------- */
+.desk{width:1180px;height:700px;position:relative;overflow:hidden;border-radius:14px;background:var(--desk);box-shadow:0 24px 60px rgba(0,0,0,.45)}
+.menubar{position:absolute;left:0;right:0;top:0;height:26px;display:flex;align-items:center;gap:18px;padding:0 14px;font-size:12px;background:var(--mb);color:var(--mbt);backdrop-filter:blur(20px)}
+.menubar b{font-weight:700}.menubar .m,.m{color:var(--m)}
+.menubar .r{margin-left:auto;opacity:.8}
+.mn{position:absolute;top:26px;left:96px;width:230px;background:var(--bar);color:var(--t);border:var(--bd);border-radius:var(--rp);padding:6px;box-shadow:var(--sh);font-size:12.5px;z-index:9}
+.mn div{padding:5px 10px;border-radius:calc(var(--rp)*.6);display:flex;justify-content:space-between;color:var(--t)}
+.mn div i{font-style:normal;color:var(--t2)}
+.mn div.on{background:var(--acc);color:var(--onacc)}.mn div.on i{color:inherit;opacity:.8}
+.mn hr{border:0;border-top:var(--bd);margin:5px 4px}
+
+/* ---------- fenêtre ---------- */
+.vw{position:absolute;display:flex;flex-direction:column;overflow:hidden;background:var(--win);color:var(--t);border-radius:var(--rw);box-shadow:var(--sh);border:var(--wbd)}
+.vw.off{box-shadow:var(--shoff)}
+.vw.off .tb,.vw.off .ttl{opacity:.62}
+.tb{display:flex;align-items:center;gap:10px;padding:9px 12px;background:var(--bar);border-bottom:var(--bd);min-height:50px}
+.lights{display:flex;gap:7px;flex:none}.lights i{width:12px;height:12px;border-radius:50%;display:block}
+.lights i:nth-child(1){background:#ff5f57}.lights i:nth-child(2){background:#febc2e}.lights i:nth-child(3){background:#28c840}
+.off .lights i{background:var(--t3)}
+.ttl{display:flex;align-items:center;gap:7px;font-weight:600;font-size:13px;white-space:nowrap}
+.app{width:18px;height:18px;border-radius:5px;background:linear-gradient(135deg,#38bdf8,#a78bfa 60%,#f472b6);display:grid;place-items:center}
+.app svg{width:11px;height:11px;stroke:#fff;fill:none;stroke-width:2.2}
+.grp{display:flex;background:var(--pill);border:var(--pbd);border-radius:var(--rp);padding:2px;flex:none}
+.grp b{width:30px;height:28px;display:grid;place-items:center;border-radius:calc(var(--rp)*.8);color:var(--t)}
+.grp b.on{background:var(--acc);color:var(--onacc)}
+.grp svg,.sp svg{width:17px;height:17px;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.tools2{margin-left:auto;display:flex;gap:7px}
+.cv{flex:1;position:relative;overflow:hidden;background:var(--cv)}
+.cv svg.img{position:absolute;display:block}
+.stat{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);background:var(--stat);color:var(--statt);border-radius:var(--rp);padding:5px 14px;font-size:12px;font-weight:600;white-space:nowrap;backdrop-filter:blur(14px);border:var(--pbd)}
+.stat s{opacity:.5;text-decoration:none;margin:0 7px}
+.zb{position:absolute;right:12px;bottom:12px;display:flex;gap:6px}
+.zb .sp{background:var(--stat);color:var(--statt);border-radius:var(--rp);height:28px;min-width:28px;padding:0 9px;display:grid;place-items:center;font-size:11.5px;font-weight:600;border:var(--pbd)}
+.info{position:absolute;right:12px;top:12px;width:214px;background:var(--bar);border:var(--bd);border-radius:var(--rb);padding:12px;box-shadow:var(--sh);backdrop-filter:blur(20px);font-size:12px}
+.info h4{font-size:11px;letter-spacing:.05em;text-transform:uppercase;color:var(--t2);margin-bottom:8px}
+.info div{display:flex;justify-content:space-between;padding:3px 0}.info div>span:first-child{color:var(--t2)}
+.tag{display:inline-block;font-size:10.5px;font-weight:600;padding:1px 8px;border-radius:var(--rp);background:var(--acc);color:var(--onacc)}
+.link{position:absolute;display:flex;align-items:center;gap:6px;font-size:11.5px;font-weight:600;color:var(--t);background:var(--bar);border:var(--bd);border-radius:var(--rp);padding:4px 11px;box-shadow:var(--sh)}
+.pdf{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:140px;height:170px;background:#fff;padding:12px 12px!important;border-radius:3px;box-shadow:0 8px 26px rgba(0,0,0,.28);padding:18px 16px;color:#999}
+.pdf i{display:block;height:6px;background:#d8d8de;border-radius:3px;margin:7px 0}
+.pdf i.h{height:11px;width:60%;background:#444;margin-bottom:12px}
+.pdf i.p{height:60px;background:linear-gradient(135deg,#bde4f6,#e3d4f8);border-radius:4px}
+.link svg{width:14px;height:14px;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linejoin:round}
+.vw.sm .tools2 .grp:nth-child(n+3){display:none}
+.cap{position:absolute;left:0;right:0;bottom:calc(100% + 0px)}
+
+/* ---------- Socle standard ---------- */
+[data-d=socle]{--rw:8px;--rb:6px;--rp:5px;--desk:linear-gradient(135deg,#1b2431,#0f1419);--mb:rgba(20,20,22,.8);--mbt:#ddd;--m:#38bdf8;
+ --win:#131316;--bar:#1c1c1f;--cv:#0d0d0f;--t:#f5f5f7;--t2:#98989f;--t3:#4a4a50;--pill:#26262b;--pbd:1px solid #34343a;--acc:#0a84ff;--onacc:#fff;
+ --stat:rgba(40,40,46,.9);--statt:#f5f5f7;--bd:1px solid #303035;--wbd:1px solid #303035;--sh:0 18px 44px rgba(0,0,0,.55);--shoff:0 8px 22px rgba(0,0,0,.4);font-size:12.5px}
+[data-d=socle] .tb{padding:6px 10px;min-height:42px}[data-d=socle] .grp b{width:27px;height:24px}
+/* ---------- Apple Stephan (verre) ---------- */
+[data-d=verre]{--rw:22px;--rb:16px;--rp:999px;--desk:linear-gradient(135deg,#2a1f5c,#0e4a6b 55%,#14383a);--mb:rgba(255,255,255,.12);--mbt:#fff;--m:#7dd3fc;
+ --win:rgba(30,32,48,.55);--bar:rgba(255,255,255,.10);--cv:rgba(8,10,20,.35);--t:#f5f5f7;--t2:rgba(235,235,245,.62);--t3:rgba(255,255,255,.25);--pill:rgba(255,255,255,.12);--pbd:1px solid rgba(255,255,255,.16);--acc:#0a84ff;--onacc:#fff;
+ --stat:rgba(255,255,255,.16);--statt:#fff;--bd:1px solid rgba(255,255,255,.13);--wbd:1px solid rgba(255,255,255,.2);--sh:0 30px 70px rgba(0,0,0,.5);--shoff:0 12px 30px rgba(0,0,0,.35)}
+[data-d=verre] .vw{backdrop-filter:blur(28px) saturate(1.5)}
+/* ---------- Flat Mat ---------- */
+[data-d=mat]{--rw:12px;--rb:12px;--rp:8px;--desk:#e4dfd5;--mb:rgba(244,241,236,.85);--mbt:#26231e;--m:#d9622b;
+ --win:#f4f1ec;--bar:#f4f1ec;--cv:#ebe6de;--t:#26231e;--t2:#7b756a;--t3:#cfc9bd;--pill:#ebe6de;--pbd:1px solid #ddd6ca;--acc:#26231e;--onacc:#f4f1ec;
+ --stat:#26231e;--statt:#f4f1ec;--bd:1px solid #e3ddd2;--wbd:1px solid #d9d2c5;--sh:0 18px 50px rgba(60,40,10,.2);--shoff:0 6px 20px rgba(60,40,10,.12)}
+[data-d=mat][data-th=sombre]{--desk:#1b1a18;--mb:rgba(30,29,27,.85);--mbt:#eee;--m:#f08a52;--win:#1f1e1c;--bar:#1f1e1c;--cv:#171614;--t:#f1ede6;--t2:#9a9488;--t3:#4d493f;--pill:#2a2825;--pbd:1px solid #3a3733;--acc:#f1ede6;--onacc:#1f1e1c;--stat:#f1ede6;--statt:#1f1e1c;--bd:1px solid #34312c;--wbd:1px solid #34312c;--sh:0 18px 50px rgba(0,0,0,.6);--shoff:0 6px 20px rgba(0,0,0,.4)}
+/* ---------- Flat Round ---------- */
+[data-d=round]{--rw:calc(var(--rr)*1px + 6px);--rb:calc(var(--rr)*1px);--rp:calc(var(--rr)*1px);--bd:none;--wbd:none;--pbd:none;--m:#38bdf8}
+[data-d=round][data-th=sombre]{--desk:linear-gradient(135deg,#2b2350,#17325c);--mb:rgba(20,20,26,.7);--mbt:#eee;--win:#131316;--bar:#1b1b20;--cv:#0e0e11;--t:#f5f5f7;--t2:#98989f;--t3:#47474d;--pill:#2a2a31;--acc:#0a84ff;--onacc:#fff;--stat:rgba(52,52,60,.92);--statt:#f5f5f7;--sh:0 22px 54px rgba(0,0,0,.5);--shoff:0 8px 22px rgba(0,0,0,.35)}
+[data-d=round][data-th=clair]{--desk:linear-gradient(135deg,#c9d8ff,#f3d6ee);--mb:rgba(255,255,255,.6);--mbt:#222;--win:#f1f1f5;--bar:#fff;--cv:#e6e6ee;--t:#1c1c22;--t2:#6b6b78;--t3:#c8c8d2;--pill:#ececf3;--acc:#6a5af0;--onacc:#fff;--stat:rgba(255,255,255,.92);--statt:#1c1c22;--sh:0 22px 54px rgba(60,40,120,.28);--shoff:0 8px 22px rgba(60,40,120,.16)}
+[data-d=round] .grp b:nth-child(1){}
+.panel{display:flex;gap:18px;padding:4px 28px 36px;flex-wrap:wrap;max-width:1260px}
+.panel .c{flex:1;min-width:300px;background:#16161a;border-radius:12px;padding:14px 16px;color:#bbb;font-size:12.5px}
+.panel h3{color:#fff;font-size:13px;margin-bottom:6px}.panel li{margin-left:16px;margin-top:3px}
+</style></head><body>
+<svg width="0" height="0" style="position:absolute"><defs>
+<symbol id="i-l" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></symbol>
+<symbol id="i-r" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></symbol>
+<symbol id="i-zo" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2M8 11h6"/></symbol>
+<symbol id="i-zi" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2M8 11h6M11 8v6"/></symbol>
+<symbol id="i-fit" viewBox="0 0 24 24"><path d="M4 9V5h4M16 5h4v4M20 15v4h-4M8 19H4v-4"/></symbol>
+<symbol id="i-rl" viewBox="0 0 24 24"><path d="M5 11a7 7 0 1 1 2 5M5 6v5h5"/></symbol>
+<symbol id="i-rr" viewBox="0 0 24 24"><path d="M19 11a7 7 0 1 0-2 5M19 6v5h-5"/></symbol>
+<symbol id="i-in" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5.5M12 7.8v.2"/></symbol>
+<symbol id="i-pr" viewBox="0 0 24 24"><path d="M7 9V4h10v5M7 17H5v-6h14v6h-2M7 14h10v6H7z"/></symbol>
+<symbol id="i-pic" viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="14" rx="2"/><circle cx="9" cy="10" r="1.4"/><path d="M4 17l5-4 4 3 3-2 4 3"/></symbol>
+<symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 4l3 4 4 1-3 3 .5 5L12 15l-4.5 2 .5-5-3-3 4-1z"/></symbol>
+</defs></svg>
+
+<div class="top"><h1><span style="color:#38bdf8">m</span>VIEW — Maquettes</h1><span class="sub">Même écran dans les 4 designs · visionneuse d'images multi-fenêtres (3 fenêtres ouvertes : comparaison d'une image et de son détail, plus une page de PDF)</span></div>
+<nav class="tabs" id="tabs">
+ <button data-d="round" class="on">Flat Round</button><button data-d="socle">Socle standard</button><button data-d="mat">Flat Mat</button><button data-d="verre">Apple Stephan (verre)</button>
+</nav>
+<div class="tools">
+ <span class="seg" id="seg"><button data-th="sombre" class="on">Sombre</button><button data-th="clair">Clair</button></span>
+ <span class="rad">Arrondis</span><input class="rad" type="range" id="rr" min="0" max="32" value="16"><output class="rad" id="rrv">16</output>
+ <span class="seg rad" id="presets"><button data-v="0">Carré</button><button data-v="8">Doux</button><button data-v="16" class="on">Rond</button><button data-v="28">Très rond</button></span>
+ <span class="seg" id="menuseg"><button data-m="0" class="on">Fenêtres</button><button data-m="1">Menu Fenêtre</button></span>
+</div>
+<div class="legend" id="legend"></div>
+
+<div class="stage"><div class="desk" id="desk" data-d="round" data-th="sombre">
+ <div class="menubar"><b><span class="m">m</span>VIEW</b><span>Fichier</span><span>Édition</span><span>Présentation</span><span>Fenêtre</span><span>Aide</span><span class="r">Sam. 21 nov.  14:05</span></div>
+ <div class="mn" id="mn" style="display:none">
+  <div>Nouvelle fenêtre <i>⌘N</i></div><div>Ouvrir… <i>⌘O</i></div><hr>
+  <div class="on">Dupliquer dans une nouvelle fenêtre <i>⌘D</i></div><div>Placer côte à côte <i>⌃⌘S</i></div><div>Mosaïque de toutes les fenêtres <i>⌃⌘M</i></div><div>Synchroniser zoom et position <i>⌃⌘L</i></div><hr>
+  <div>Aller au dossier suivant <i>⌥→</i></div><div>Informations <i>⌘I</i></div>
+ </div>
+ <div id="wins"></div>
+</div></div>
+
+<div class="panel">
+ <div class="c"><h3>Fonctions de base</h3><ul><li>Chaque image dans sa fenêtre, avec son propre zoom, sa position et son rang dans le dossier</li><li>Navigation dans le dossier : boutons ou flèches ← →</li><li>Ajuster, zoomer, déplacer, pivoter ; zoom affiché dans la barre d'état</li><li>JPEG, PNG, HEIC, GIF/WebP animés, TIFF, BMP, ICO, ICNS, JPEG 2000, RAW, PDF multipage, Sketch</li><li>Infos du fichier, impression, fermer une fenêtre sans quitter l'appli</li></ul></div>
+ <div class="c"><h3>Ajouts proposés pour la version perso</h3><ul><li>Synchroniser zoom et position entre fenêtres (loupe de comparaison)</li><li>Mosaïque / côte à côte en un raccourci</li><li>Barre de vignettes repliable, fond clair / sombre / damier</li><li>Lecture des GIF/WebP animés image par image ; pages de PDF avec vignettes</li><li>4 langues (fr, en, es, it), mise à jour automatique, fenêtre « À propos »</li></ul></div>
+</div>
+
+<script>
+const IC=n=>`<svg><use href="#i-${n}"/></svg>`;
+const grp=(a,on)=>`<span class="grp">${a.map(x=>`<b class="${on===x?'on':''}">${IC(x)}</b>`).join('')}</span>`;
+const tb=(title,off)=>`<div class="tb"><span class="lights"><i></i><i></i><i></i></span><span class="ttl"><span class="app"><svg><use href="#i-pic"/></svg></span>${title}</span><span class="tools2">${grp(['l','r'])}${grp(['zo','fit','zi'])}${grp(['rl','rr'])}${grp(['in'])}${grp(['pr'])}</span></div>`;
+// scène SVG (paysage)
+let sid=0;const scene=(w,h,p,x,y)=>{const g='g'+(++sid);return `<svg class="img" style="left:${x}px;top:${y}px;width:${w}px;height:${h}px;border-radius:2px;box-shadow:0 6px 22px rgba(0,0,0,.35)" viewBox="0 0 800 520"><defs><linearGradient id="${g}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${p==1?'#2b1f5e':'#0f4c75'}"/><stop offset=".6" stop-color="${p==1?'#e2557a':'#3282b8'}"/><stop offset="1" stop-color="${p==1?'#ffb347':'#bbe1fa'}"/></linearGradient></defs><rect width="800" height="520" fill="url(#${g})"/><circle cx="560" cy="300" r="70" fill="#fff6d6" opacity=".95"/><path d="M0 380l120-90 90 60 130-120 140 130 100-70 220 110v120H0z" fill="#1d2b45" opacity=".85"/><path d="M0 440l160-70 120 50 160-90 180 100 180-40v130H0z" fill="#0e1626"/><circle cx="130" cy="110" r="3" fill="#fff"/><circle cx="300" cy="70" r="2" fill="#fff"/><circle cx="660" cy="120" r="2.4" fill="#fff"/></svg>`};
+const stat=(n,i,z)=>`<div class="stat">${n}<s>•</s>${i}<s>•</s>${z}</div>`;
+const W=[
+ {id:'A',x:60,y:60,w:600,h:470,on:1,title:'paysage-01.jpg',body:()=>scene(520,338,1,40,34)+`<div class="info"><h4>Informations</h4><div><span>Nom</span>paysage-01.jpg</div><div><span>Taille</span>3,4 Mo</div><div><span>Dimensions</span>5472 × 3648</div><div><span>Format</span><span class="tag">JPEG</span></div><div><span>Profil</span>Display P3</div><div><span>Modifié</span>12 nov. 2026</div></div>`+stat('paysage-01.jpg','12 / 48','Ajusté · 9 %')},
+ {id:'B',x:690,y:70,w:440,h:300,on:0,title:'paysage-01.jpg — détail',body:()=>scene(1600,1040,1,-900,-490)+`<span class="link" style="left:12px;top:12px">${IC('pin')} Zoom lié à la fenêtre A</span>`+stat('paysage-01.jpg','12 / 48','400 %')},
+ {id:'C',x:660,y:400,w:440,h:260,on:0,title:'manuel-utilisateur.pdf',body:()=>`<div class="pdf"><i class="h"></i><i></i><i></i><i class="p"></i><i></i><i style="width:70%"></i><i style="width:85%"></i></div>`+stat('manuel-utilisateur.pdf','page 2 / 8','Ajusté')}
+];
+document.getElementById('wins').innerHTML=W.map(w=>`<div class="vw ${w.on?'':'off'} ${w.w<500?'sm':''}" style="left:${w.x}px;top:${w.y}px;width:${w.w}px;height:${w.h}px;z-index:${w.on?5:2}">${tb(w.title,!w.on)}<div class="cv">${w.body()}${w.id==='A'?`<div class="zb"><span class="sp">${IC('zo')}</span></div>`:''}</div></div>`).join('');
+// ajustements : fenêtre A (image centrée), grande fenêtre 2
+const desk=document.getElementById('desk'),rr=document.getElementById('rr'),rrv=document.getElementById('rrv'),leg=document.getElementById('legend');
+const L={round:'Flat Round : mat, arrondi, coloré, clair / sombre. Le curseur règle l\'arrondi des fenêtres, boutons et pastilles.',
+socle:'Socle standard : sombre, plat, dense, angles droits, un seul accent bleu, barres d\'outils compactes.',
+mat:'Flat Mat : fond crème ou charbon, aplats sobres, bordures fines, accent encre / orange (style SOCiALS). Clair / sombre au choix.',
+verre:'Design Apple Stephan : fenêtres en verre translucide sur fond dégradé, flou et reflets, barre d\'outils en pastilles flottantes.'};
+function set(d){desk.dataset.d=d;document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.d===d));
+ document.querySelectorAll('.rad').forEach(e=>e.style.display=d==='round'?'':'none');
+ document.getElementById('seg').style.display=(d==='round'||d==='mat')?'':'none';
+ if(d==='socle'||d==='verre')desk.dataset.th='sombre';leg.textContent=L[d]}
+document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>set(b.dataset.d));
+function rad(v){desk.style.setProperty('--rr',v);rr.value=v;rrv.textContent=v;document.querySelectorAll('#presets button').forEach(b=>b.classList.toggle('on',+b.dataset.v===+v))}
+rr.oninput=()=>rad(rr.value);
+document.querySelectorAll('#presets button').forEach(b=>b.onclick=()=>rad(b.dataset.v));
+document.querySelectorAll('#seg button').forEach(b=>b.onclick=()=>{desk.dataset.th=b.dataset.th;document.querySelectorAll('#seg button').forEach(x=>x.classList.toggle('on',x===b))});
+document.querySelectorAll('#menuseg button').forEach(b=>b.onclick=()=>{document.getElementById('mn').style.display=b.dataset.m==='1'?'block':'none';document.querySelectorAll('#menuseg button').forEach(x=>x.classList.toggle('on',x===b))});
+rad(16);set('round');
+</script></body></html>
