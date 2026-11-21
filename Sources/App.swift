@@ -17,6 +17,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation {
         buildMenus()
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) { [self] in if !openedByFile && wm.controllers.isEmpty { wm.newWindow() } }
         NSApp.activate(ignoringOtherApps: true)
+        Timer.scheduledTimer(withTimeInterval: 3600, repeats: true) { _ in MainActor.assumeIsolated { Updater.shared.tick() } }
+        DispatchQueue.main.asyncAfter(deadline: .now() + 8) { Updater.shared.tick() }
     }
     func applicationShouldTerminateAfterLastWindowClosed(_ a: NSApplication) -> Bool { false }
     func applicationShouldHandleReopen(_ a: NSApplication, hasVisibleWindows: Bool) -> Bool { if !hasVisibleWindows { wm.newWindow() }; return true }
@@ -42,6 +44,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation {
     @objc func rotL() { wm.current?.canvas.rotate(-1) }
     @objc func rotR() { wm.current?.canvas.rotate(1) }
     @objc func info() { wm.current?.showInfo(nil) }
+    @objc func thumbs() { Prefs.thumbs.toggle() }
     @objc func play() { wm.current?.canvas.togglePlay() }
     @objc func dup() { wm.duplicate() }
     @objc func side() { wm.arrange(sideBySide: true) }
@@ -50,6 +53,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation {
     @objc func about() { About.show() }
     @objc func settings() { SettingsWindow.show() }
     func validateMenuItem(_ m: NSMenuItem) -> Bool {
+        if m.action == #selector(thumbs) { m.state = Prefs.thumbs ? .on : .off; return true }
         if m.action == #selector(link) { m.state = wm.linked ? .on : .off; return wm.controllers.count > 1 }
         if m.action == #selector(side) || m.action == #selector(tile) { return wm.controllers.count > 1 }
         if [#selector(zoomIn), #selector(zoomOut), #selector(fit), #selector(actual), #selector(rotL), #selector(rotR), #selector(info), #selector(printIt), #selector(play), #selector(reveal), #selector(dup)].contains(where: { $0 == m.action }) { return wm.current?.canvas.img != nil }
@@ -74,7 +78,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation {
         main.addItem(sub(L.t("menu.file"), [item(L.t("menu.new"), #selector(newWin), "n"), item(L.t("menu.open"), #selector(openPanel), "o"), sep(),
                                             item(L.t("menu.reveal"), #selector(reveal), "r"), item(L.t("menu.print"), #selector(printIt), "p"), sep(), item(L.t("menu.close"), #selector(closeWin), "w")]))
         main.addItem(sub(L.t("menu.view"), [item(L.t("menu.zoomIn"), #selector(zoomIn), "+"), item(L.t("menu.zoomOut"), #selector(zoomOut), "-"), item(L.t("menu.fit"), #selector(fit), "0"), item(L.t("menu.actual"), #selector(actual), "1"), sep(),
-                                            item(L.t("menu.rotL"), #selector(rotL), "["), item(L.t("menu.rotR"), #selector(rotR), "]"), sep(), item(L.t("menu.info"), #selector(info), "i"), item(L.t("menu.play"), #selector(play), "k")]))
+                                            item(L.t("menu.rotL"), #selector(rotL), "["), item(L.t("menu.rotR"), #selector(rotR), "]"), sep(), item(L.t("menu.info"), #selector(info), "i"), item(L.t("menu.play"), #selector(play), "k"), item(L.t("menu.thumbs"), #selector(thumbs), "t", [.command, .option])]))
         let win = sub(L.t("menu.window"), [item(L.t("win.min"), #selector(NSWindow.performMiniaturize(_:)), "m"), sep(), item(L.t("win.dup"), #selector(dup), "d"), item(L.t("win.side"), #selector(side), "s", ctrl),
                                            item(L.t("win.tile"), #selector(tile), "t", ctrl), item(L.t("win.link"), #selector(link), "l", ctrl), sep()])
         main.addItem(win)

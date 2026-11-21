@@ -9,6 +9,7 @@ enum Prefs {
     static var startActual: Bool { get { d.bool(forKey: "startActual") } set { d.set(newValue, forKey: "startActual"); post() } }
     static var autoplay: Bool { get { d.object(forKey: "autoplay") as? Bool ?? true } set { d.set(newValue, forKey: "autoplay"); post() } }
     static var multi: Bool { get { d.object(forKey: "multi") as? Bool ?? true } set { d.set(newValue, forKey: "multi"); post() } }
+    static var thumbs: Bool { get { d.object(forKey: "thumbs") as? Bool ?? true } set { d.set(newValue, forKey: "thumbs"); post() } }
     private static func post() { NotificationCenter.default.post(name: changed, object: nil) }
 }
 

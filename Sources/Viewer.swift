@@ -23,6 +23,8 @@ final class PillView: NSView {
 final class ViewerController: NSWindowController, NSWindowDelegate, NSToolbarDelegate {
     let canvas = CanvasView()
     let pill = PillView()
+    let strip = ThumbStrip()
+    private var stripH: NSLayoutConstraint!
     var items: [URL] = [], index = 0, page = 0
     var url: URL? { items.indices.contains(index) ? items[index] : nil }
     var info = FileInfo()
@@ -36,10 +38,15 @@ final class ViewerController: NSWindowController, NSWindowDelegate, NSToolbarDel
         super.init(window: w)
         w.delegate = self
         let box = NSView(); canvas.translatesAutoresizingMaskIntoConstraints = false; pill.translatesAutoresizingMaskIntoConstraints = false
-        box.addSubview(canvas); box.addSubview(pill); w.contentView = box
+        strip.translatesAutoresizingMaskIntoConstraints = false
+        box.addSubview(canvas); box.addSubview(strip); box.addSubview(pill); w.contentView = box
+        stripH = strip.heightAnchor.constraint(equalToConstant: Prefs.thumbs ? 70 : 0)
         NSLayoutConstraint.activate([canvas.leadingAnchor.constraint(equalTo: box.leadingAnchor), canvas.trailingAnchor.constraint(equalTo: box.trailingAnchor),
-                                     canvas.topAnchor.constraint(equalTo: box.topAnchor), canvas.bottomAnchor.constraint(equalTo: box.bottomAnchor),
-                                     pill.centerXAnchor.constraint(equalTo: box.centerXAnchor), pill.bottomAnchor.constraint(equalTo: box.bottomAnchor, constant: -14)])
+                                     canvas.topAnchor.constraint(equalTo: box.topAnchor), canvas.bottomAnchor.constraint(equalTo: strip.topAnchor),
+                                     strip.leadingAnchor.constraint(equalTo: box.leadingAnchor), strip.trailingAnchor.constraint(equalTo: box.trailingAnchor), strip.bottomAnchor.constraint(equalTo: box.bottomAnchor), stripH,
+                                     pill.centerXAnchor.constraint(equalTo: box.centerXAnchor), pill.bottomAnchor.constraint(equalTo: canvas.bottomAnchor, constant: -14)])
+        strip.onSelect = { [weak self] i in guard let s = self, s.items.indices.contains(i) else { return }; s.index = i; s.load() }
+        NotificationCenter.default.addObserver(forName: Prefs.changed, object: nil, queue: .main) { [weak self] _ in MainActor.assumeIsolated { self?.applyStrip() } }
         pill.isHidden = true
         canvas.onChange = { [weak self] in self?.updatePill() }
         canvas.onUserView = { [weak self] in guard let s = self else { return }; WindowManager.shared.broadcast(from: s) }
@@ -83,7 +90,7 @@ final class ViewerController: NSWindowController, NSWindowDelegate, NSToolbarDel
         let apply: (Decoded?) -> Void = { [weak self] d in
             guard let s = self, s.gen == g else { return }
             guard let d = d else { s.canvas.clear(L.t("err.open")); s.pill.isHidden = true; return }
-            s.info = d.info; s.canvas.show(d); s.sizeWindowIfNeeded(); s.updatePill()
+            s.info = d.info; s.canvas.show(d); s.sizeWindowIfNeeded(); s.updatePill(); s.applyStrip()
         }
         if u.pathExtension.lowercased() == "pdf" { apply(Decoder.decode(u, page: p)) }
         else { DispatchQueue.global(qos: .userInitiated).async { let d = Decoder.decode(u, page: p); DispatchQueue.main.async { MainActor.assumeIsolated { apply(d) } } } }
@@ -98,6 +105,7 @@ final class ViewerController: NSWindowController, NSWindowDelegate, NSToolbarDel
         w.setContentSize(NSSize(width: fw, height: fh))
         if w.frame.minX < scr.minX || w.frame.maxX > scr.maxX || w.frame.minY < scr.minY { w.center() }
     }
+    func applyStrip() { stripH.constant = Prefs.thumbs ? 70 : 0; strip.isHidden = !Prefs.thumbs; strip.set(urls: items, selected: index) }
     func updatePill() {
         guard canvas.img != nil else { pill.isHidden = true; return }
         let pct = Int((canvas.currentScale * 100).rounded())

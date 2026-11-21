@@ -50,15 +50,38 @@ enum SettingsWindow {
         let b = Box { set($0 == 1) }; c.target = b; c.action = #selector(Box.chk(_:)); keep.append(b)
         return [NSView(), c]
     }
+    private static var updLabel: NSTextField?
+    private static func updText() -> String {
+        let u = Updater.shared
+        switch u.state {
+        case .idle: return L.t("upd.version", u.currentVersion)
+        case .checking: return L.t("upd.checking")
+        case .upToDate: return L.t("upd.uptodate", u.currentVersion)
+        case .available(let v): return L.t("upd.available", v)
+        case .downloading: return L.t("upd.downloading")
+        case .failed(let e): return L.t("upd.failed", e)
+        }
+    }
+    private static func updateRow() -> [NSView] {
+        let b = Box { _ in Task { await Updater.shared.check() } }; keep.append(b)
+        let btn = NSButton(title: L.t("upd.check"), target: b, action: #selector(Box.chk(_:)))
+        let l = NSTextField(labelWithString: updText()); l.textColor = Mat.muted; l.font = .systemFont(ofSize: 11); updLabel = l
+        NotificationCenter.default.addObserver(forName: Updater.changed, object: nil, queue: .main) { _ in MainActor.assumeIsolated { updLabel?.stringValue = updText() } }
+        let st = NSStackView(views: [btn, l]); st.spacing = 10
+        return [NSView(), st]
+    }
     private static func make() -> NSWindow {
-        let w = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 540, height: 240), styleMask: [.titled, .closable], backing: .buffered, defer: false)
+        let w = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 600, height: 320), styleMask: [.titled, .closable], backing: .buffered, defer: false)
         w.isReleasedWhenClosed = false; w.title = L.t("set.title"); w.backgroundColor = Mat.window
         let rows: [[NSView]] = [
             segRow(L.t("set.bg"), [L.t("bg.auto"), L.t("bg.light"), L.t("bg.dark"), L.t("bg.checker")], Prefs.bg) { Prefs.bg = $0 },
             segRow(L.t("set.sort"), [L.t("sort.name"), L.t("sort.date"), L.t("sort.size")], Prefs.sort) { Prefs.sort = $0 },
             segRow(L.t("set.zoom"), [L.t("zoom.fit"), L.t("zoom.actual")], Prefs.startActual ? 1 : 0) { Prefs.startActual = $0 == 1 },
             chkRow(L.t("set.autoplay"), Prefs.autoplay) { Prefs.autoplay = $0 },
-            chkRow(L.t("set.multi"), Prefs.multi) { Prefs.multi = $0 }]
+            chkRow(L.t("set.multi"), Prefs.multi) { Prefs.multi = $0 },
+            chkRow(L.t("set.thumbs"), Prefs.thumbs) { Prefs.thumbs = $0 },
+            chkRow(L.t("upd.auto"), Updater.shared.autoUpdate) { Updater.shared.autoUpdate = $0 },
+            updateRow()]
         let grid = NSGridView(views: rows); grid.rowSpacing = 14; grid.columnSpacing = 20; grid.column(at: 0).xPlacement = .trailing; grid.translatesAutoresizingMaskIntoConstraints = false
         let box = NSView(); box.addSubview(grid); w.contentView = box
         NSLayoutConstraint.activate([grid.centerXAnchor.constraint(equalTo: box.centerXAnchor), grid.centerYAnchor.constraint(equalTo: box.centerYAnchor)])
