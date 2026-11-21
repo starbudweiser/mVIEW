@@ -32,7 +32,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation {
         Timer.scheduledTimer(withTimeInterval: 3600, repeats: true) { _ in MainActor.assumeIsolated { Updater.shared.tick() } }
         DispatchQueue.main.asyncAfter(deadline: .now() + 8) { Updater.shared.tick() }
     }
-    func applicationShouldTerminateAfterLastWindowClosed(_ a: NSApplication) -> Bool { false }
+    func applicationShouldTerminateAfterLastWindowClosed(_ a: NSApplication) -> Bool { Prefs.quitOnClose }
     func applicationShouldHandleReopen(_ a: NSApplication, hasVisibleWindows: Bool) -> Bool { if !hasVisibleWindows { wm.newWindow() }; return true }
     func application(_ a: NSApplication, open urls: [URL]) {
         openedByFile = true

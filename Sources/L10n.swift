@@ -19,6 +19,8 @@ enum L {
     static let tables: [String: [String: String]] = ["fr": fr, "en": en, "es": es, "it": it]
 
     private static let fr: [String: String] = [
+        "set.quit": "Quitter après la dernière fenêtre",
+        "set.quit.hint": "Ferme l'appli quand plus aucune fenêtre n'est ouverte, au lieu de rester dans le Dock.",
         "set.sec.image": "Image",
         "set.sec.folder": "Dossier et fenêtres",
         "set.tab.general": "Général",
@@ -71,6 +73,8 @@ enum L {
         "about.group": "DESKTOP MAC TOOLKIT", "about.by": "par Starbudweiser", "about.version": "Version %@",
     ]
     private static let en: [String: String] = [
+        "set.quit": "Quit after the last window",
+        "set.quit.hint": "Quits the app when no window is left, instead of staying in the Dock.",
         "set.sec.image": "Image",
         "set.sec.folder": "Folder and windows",
         "set.tab.general": "General",
@@ -123,6 +127,8 @@ enum L {
         "about.group": "DESKTOP MAC TOOLKIT", "about.by": "by Starbudweiser", "about.version": "Version %@",
     ]
     private static let es: [String: String] = [
+        "set.quit": "Salir al cerrar la última ventana",
+        "set.quit.hint": "Cierra la app cuando no queda ninguna ventana, en lugar de quedarse en el Dock.",
         "set.sec.image": "Imagen",
         "set.sec.folder": "Carpeta y ventanas",
         "set.tab.general": "General",
@@ -175,6 +181,8 @@ enum L {
         "about.group": "DESKTOP MAC TOOLKIT", "about.by": "por Starbudweiser", "about.version": "Versión %@",
     ]
     private static let it: [String: String] = [
+        "set.quit": "Esci dopo l'ultima finestra",
+        "set.quit.hint": "Chiude l'app quando non resta nessuna finestra, invece di restare nel Dock.",
         "set.sec.image": "Immagine",
         "set.sec.folder": "Cartella e finestre",
         "set.tab.general": "Generale",

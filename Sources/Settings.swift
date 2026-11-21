@@ -127,7 +127,8 @@ enum SettingsWindow {
                 (nil, check(L.t("set.thumbs"), Prefs.thumbs) { Prefs.thumbs = $0 }, L.t("set.thumbs.hint"))]),
             (L.t("set.sec.folder"), [
                 (L.t("set.sort"), seg([L.t("sort.name"), L.t("sort.date"), L.t("sort.size")], Prefs.sort) { Prefs.sort = $0 }, nil),
-                (nil, check(L.t("set.multi"), Prefs.multi) { Prefs.multi = $0 }, L.t("set.multi.hint"))])])
+                (nil, check(L.t("set.multi"), Prefs.multi) { Prefs.multi = $0 }, L.t("set.multi.hint")),
+                (nil, check(L.t("set.quit"), Prefs.quitOnClose) { Prefs.quitOnClose = $0 }, L.t("set.quit.hint"))])])
     }
 
     private static func assoc() -> NSView {
