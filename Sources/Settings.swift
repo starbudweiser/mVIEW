@@ -1,5 +1,6 @@
 // mVIEW — fenêtre de réglages (Général, Associations de fichiers, Mises à jour).
 import AppKit
+import CoreServices
 import UniformTypeIdentifiers
 
 @MainActor
@@ -142,8 +143,18 @@ enum SettingsWindow {
         let apply = button(L.t("assoc.apply"), primary: true) {
             let sel = model.rows.filter { $0.selected }; guard !sel.isEmpty else { return }
             status.stringValue = L.t("assoc.working")
+            // Pas de boîte de dialogue par format : LaunchServices change le lecteur par défaut en une fois (comme duti).
+            var seen = Set<String>(); var failed: [UTType] = []
+            for r in sel where seen.insert(r.type.identifier).inserted {
+                _ = LSSetDefaultRoleHandlerForContentType(r.type.identifier as CFString, .all, (Bundle.main.bundleIdentifier ?? "") as CFString)
+            }
+            Thread.sleep(forTimeInterval: 0.4)   // si la méthode silencieuse n'a pas pris, repli sur l'API système (une confirmation par format)
+            for r in sel where seen.contains(r.type.identifier) {
+                let cur = NSWorkspace.shared.urlForApplication(toOpen: r.type)?.standardizedFileURL.path
+                if cur != Bundle.main.bundleURL.standardizedFileURL.path, !failed.contains(r.type) { failed.append(r.type) }
+            }
             let group = DispatchGroup(); final class Counter: @unchecked Sendable { var n = 0 }; let errs = Counter()
-            for r in sel { group.enter(); NSWorkspace.shared.setDefaultApplication(at: Bundle.main.bundleURL, toOpen: r.type) { e in if e != nil { errs.n += 1 }; group.leave() } }
+            for t in failed { group.enter(); NSWorkspace.shared.setDefaultApplication(at: Bundle.main.bundleURL, toOpen: t) { e in if e != nil { errs.n += 1 }; group.leave() } }
             group.notify(queue: .main) { MainActor.assumeIsolated { model.refresh(); status.stringValue = errs.n == 0 ? L.t("assoc.done", sel.count) : L.t("assoc.partial", errs.n) } }
         }
         let bar = NSStackView(views: [all, imgs, none, NSView(), apply]); bar.orientation = .horizontal; bar.spacing = 8; bar.distribution = .fill
