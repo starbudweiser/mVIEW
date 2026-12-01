@@ -7,16 +7,34 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation {
     static func main() {
         let app = NSApplication.shared
         let d = AppDelegate(); app.delegate = d
-        app.setActivationPolicy(.regular)
+        app.setActivationPolicy(quiet ? .accessory : .regular)
         app.run()
     }
+    /// MVIEW_QUIET=1 : lancement discret pour les essais (aucune fenêtre au premier plan, pas de prise de focus).
+    nonisolated static let quiet = ProcessInfo.processInfo.environment["MVIEW_QUIET"] != nil
     private var openedByFile = false
     private let wm = WindowManager.shared
 
     func applicationDidFinishLaunching(_ n: Notification) {
         buildMenus()
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) { [self] in if !openedByFile && wm.controllers.isEmpty { wm.newWindow() } }
-        NSApp.activate(ignoringOtherApps: true)
+        if !Self.quiet { NSApp.activate(ignoringOtherApps: true) }
+        let restore = UserDefaults.standard.stringArray(forKey: Updater.restoreKey) ?? []
+        UserDefaults.standard.removeObject(forKey: Updater.restoreKey)
+        for p in restore where FileManager.default.fileExists(atPath: p) { openedByFile = true; wm.open(URL(fileURLWithPath: p)) }
+        if let shot = ProcessInfo.processInfo.environment["MVIEW_WINDOW_SHOT"] {   // essai : capture de la fenêtre d'une image, puis quitter
+            DispatchQueue.main.asyncAfter(deadline: .now() + 2.5) {
+                if let w = WindowManager.shared.controllers.last?.window, let v = w.contentView?.superview, let rep = v.bitmapImageRepForCachingDisplay(in: v.bounds) { w.displayIfNeeded(); v.cacheDisplay(in: v.bounds, to: rep); try? rep.representation(using: .png, properties: [:])?.write(to: URL(fileURLWithPath: shot)) }
+                exit(0)
+            }
+        }
+        if let shot = ProcessInfo.processInfo.environment["MVIEW_ABOUT_SHOT"] {   // essai : capture de « À propos », puis quitter
+            About.show()
+            DispatchQueue.main.asyncAfter(deadline: .now() + 1.0) {
+                if let v = About.window?.contentView?.superview, let rep = v.bitmapImageRepForCachingDisplay(in: v.bounds) { v.cacheDisplay(in: v.bounds, to: rep); try? rep.representation(using: .png, properties: [:])?.write(to: URL(fileURLWithPath: shot)) }
+                exit(0)
+            }
+        }
         if let shot = ProcessInfo.processInfo.environment["MVIEW_SETTINGS_SHOT"] {   // essai : capture de la fenêtre de réglages, puis quitter
             SettingsWindow.show()
             DispatchQueue.main.asyncAfter(deadline: .now() + 1.0) {

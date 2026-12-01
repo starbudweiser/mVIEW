@@ -13,6 +13,10 @@ enum VersionCompare {
 @MainActor
 final class Updater {
     static let shared = Updater()
+    static var isDevBuild: Bool { Bundle.main.bundleIdentifier?.hasSuffix(".dev") ?? false }
+    static let restoreKey = "restoreAfterUpdate"
+    /// Un traitement ou un dialogue en cours (impression, ouverture de fichier…) : on attend.
+    private var busy: Bool { NSApp.modalWindow != nil || NSApp.windows.contains { $0.attachedSheet != nil } || NSPrintOperation.current != nil }
     enum State: Equatable { case idle, checking, upToDate, available(String), downloading, failed(String) }
     static let repo = "starbudweiser/mVIEW"
     static let teamID = "35KLMK53PN"
@@ -26,13 +30,18 @@ final class Updater {
 
     /// Appelé toutes les heures : une recherche par jour ; installation automatique sans toucher à une fenêtre en cours d'usage.
     func tick() {
+        guard !Self.isDevBuild, autoUpdate else { return }
         let last = UserDefaults.standard.object(forKey: "updateLastCheck") as? Date ?? .distantPast
-        if (state == .idle || state == .upToDate), autoUpdate, Date().timeIntervalSince(last) > 24 * 3600 { Task { await check() } }
-        if autoUpdate, case .available = state { Task { await install() } }
+        switch state {
+        case .available: Task { await install() }
+        case .checking, .downloading: break
+        default:
+            if Date().timeIntervalSince(last) > 24 * 3600 { Task { await check(); await install() } }
+        }
     }
 
     func check() async {
-        guard !checking, state != .downloading else { return }
+        guard !Self.isDevBuild, !checking, state != .downloading else { return }
         checking = true; state = .checking; defer { checking = false }
         do {
             var req = URLRequest(url: URL(string: "https://api.github.com/repos/\(Self.repo)/releases/latest")!)
@@ -48,7 +57,7 @@ final class Updater {
     }
 
     func install() async {
-        guard case .available(let ver) = state, let url = assetURL else { return }
+        guard case .available(let ver) = state, let url = assetURL, !busy else { return }
         state = .downloading
         do {
             let work = FileManager.default.temporaryDirectory.appendingPathComponent("mVIEW-update-\(UUID().uuidString)")
@@ -60,7 +69,9 @@ final class Updater {
             try await Self.run("/usr/bin/ditto", ["-x", "-k", zip.path, out.path])
             let app = out.appendingPathComponent("mVIEW.app")
             try await Self.verify(app)
-            _ = ver
+            guard !busy else { state = .available(ver); return }
+            // Les images ouvertes sont rouvertes par la nouvelle version.
+            UserDefaults.standard.set(WindowManager.shared.controllers.compactMap { $0.url?.path }, forKey: Self.restoreKey)
             try Self.swapAndRelaunch(new: app, work: work)
         } catch { state = .failed(error.localizedDescription) }
     }
@@ -78,7 +89,7 @@ final class Updater {
     }
     private static func swapAndRelaunch(new: URL, work: URL) throws {
         let target = Bundle.main.bundlePath, script = work.appendingPathComponent("swap.sh")
-        let body = "#!/bin/sh\nwhile kill -0 \(ProcessInfo.processInfo.processIdentifier) 2>/dev/null; do sleep 0.3; done\nrm -rf \"\(target)\" && /usr/bin/ditto \"\(new.path)\" \"\(target)\" && /usr/bin/open -g \"\(target)\"\nrm -rf \"\(work.path)\"\n"
+        let body = "#!/bin/sh\nwhile kill -0 \(ProcessInfo.processInfo.processIdentifier) 2>/dev/null; do sleep 0.3; done\n/usr/bin/ditto \"\(new.path)\" \"\(target).new\" && rm -rf \"\(target)\" && mv \"\(target).new\" \"\(target)\"\n/usr/bin/open -g \"\(target)\"\nrm -rf \"\(work.path)\"\n"
         try body.write(to: script, atomically: true, encoding: .utf8)
         let p = Process(); p.executableURL = URL(fileURLWithPath: "/bin/sh"); p.arguments = [script.path]
         p.standardOutput = FileHandle.nullDevice; p.standardError = FileHandle.nullDevice

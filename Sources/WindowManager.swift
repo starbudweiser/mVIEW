@@ -16,7 +16,7 @@ final class WindowManager {
         if let key = NSApp.keyWindow, key.windowController is ViewerController {
             let f = key.frame; c.window?.setFrameTopLeftPoint(NSPoint(x: f.minX + 28, y: f.maxY - 28))
         } else { c.window?.center() }
-        c.showWindow(nil)
+        if AppDelegate.quiet { c.window?.orderBack(nil) } else { c.showWindow(nil) }
         return c
     }
     func open(_ url: URL, inNewWindow: Bool = true) {

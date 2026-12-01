@@ -177,6 +177,7 @@ enum SettingsWindow {
     }
     private static func updText() -> String {
         let u = Updater.shared
+        if Updater.isDevBuild { return L.t("upd.dev", u.currentVersion) }
         switch u.state {
         case .idle: return L.t("upd.version", u.currentVersion)
         case .checking: return L.t("upd.checking")

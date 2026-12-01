@@ -19,6 +19,12 @@ enum L {
     static let tables: [String: [String: String]] = ["fr": fr, "en": en, "es": es, "it": it]
 
     private static let fr: [String: String] = [
+        "about.version": "Version %@ (%@)",
+        "about.license": "Licence MIT. © 2026 Starbudweiser.",
+        "about.disclaimer": "Fourni en l'état, sans garantie d'aucune sorte.",
+        "about.collection": "Fait partie du DESKTOP MAC TOOLKIT.",
+        "about.support": "Soutenir le projet",
+        "upd.dev": "Version de développement %@ : mise à jour désactivée.",
         "set.quit": "Quitter après la dernière fenêtre",
         "set.quit.hint": "Ferme l'appli quand plus aucune fenêtre n'est ouverte, au lieu de rester dans le Dock.",
         "set.sec.image": "Image",
@@ -70,9 +76,14 @@ enum L {
         "set.sort": "Tri du dossier", "sort.name": "Nom", "sort.date": "Date", "sort.size": "Taille",
         "set.zoom": "Zoom à l'ouverture", "zoom.fit": "Ajusté", "zoom.actual": "100 %",
         "set.autoplay": "Lire les GIF / WebP animés automatiquement", "set.multi": "Ouvrir plusieurs fichiers dans des fenêtres séparées",
-        "about.group": "DESKTOP MAC TOOLKIT", "about.by": "par Starbudweiser", "about.version": "Version %@",
-    ]
+            ]
     private static let en: [String: String] = [
+        "about.version": "Version %@ (%@)",
+        "about.license": "MIT License. © 2026 Starbudweiser.",
+        "about.disclaimer": "Provided as is, without warranty of any kind.",
+        "about.collection": "Part of the DESKTOP MAC TOOLKIT.",
+        "about.support": "Support the project",
+        "upd.dev": "Development build %@: updates are off.",
         "set.quit": "Quit after the last window",
         "set.quit.hint": "Quits the app when no window is left, instead of staying in the Dock.",
         "set.sec.image": "Image",
@@ -124,9 +135,14 @@ enum L {
         "set.sort": "Folder order", "sort.name": "Name", "sort.date": "Date", "sort.size": "Size",
         "set.zoom": "Zoom on open", "zoom.fit": "Fit", "zoom.actual": "100%",
         "set.autoplay": "Play animated GIF / WebP automatically", "set.multi": "Open several files in separate windows",
-        "about.group": "DESKTOP MAC TOOLKIT", "about.by": "by Starbudweiser", "about.version": "Version %@",
-    ]
+            ]
     private static let es: [String: String] = [
+        "about.version": "Versión %@ (%@)",
+        "about.license": "Licencia MIT. © 2026 Starbudweiser.",
+        "about.disclaimer": "Se ofrece tal cual, sin garantía de ningún tipo.",
+        "about.collection": "Forma parte del DESKTOP MAC TOOLKIT.",
+        "about.support": "Apoyar el proyecto",
+        "upd.dev": "Versión de desarrollo %@: actualizaciones desactivadas.",
         "set.quit": "Salir al cerrar la última ventana",
         "set.quit.hint": "Cierra la app cuando no queda ninguna ventana, en lugar de quedarse en el Dock.",
         "set.sec.image": "Imagen",
@@ -178,9 +194,14 @@ enum L {
         "set.sort": "Orden de la carpeta", "sort.name": "Nombre", "sort.date": "Fecha", "sort.size": "Tamaño",
         "set.zoom": "Zoom al abrir", "zoom.fit": "Ajustado", "zoom.actual": "100 %",
         "set.autoplay": "Reproducir GIF / WebP animados automáticamente", "set.multi": "Abrir varios archivos en ventanas separadas",
-        "about.group": "DESKTOP MAC TOOLKIT", "about.by": "por Starbudweiser", "about.version": "Versión %@",
-    ]
+            ]
     private static let it: [String: String] = [
+        "about.version": "Versione %@ (%@)",
+        "about.license": "Licenza MIT. © 2026 Starbudweiser.",
+        "about.disclaimer": "Fornito così com'è, senza alcuna garanzia.",
+        "about.collection": "Fa parte del DESKTOP MAC TOOLKIT.",
+        "about.support": "Sostieni il progetto",
+        "upd.dev": "Versione di sviluppo %@: aggiornamenti disattivati.",
         "set.quit": "Esci dopo l'ultima finestra",
         "set.quit.hint": "Chiude l'app quando non resta nessuna finestra, invece di restare nel Dock.",
         "set.sec.image": "Immagine",
@@ -232,6 +253,5 @@ enum L {
         "set.sort": "Ordine della cartella", "sort.name": "Nome", "sort.date": "Data", "sort.size": "Dimensione",
         "set.zoom": "Zoom all'apertura", "zoom.fit": "Adattato", "zoom.actual": "100%",
         "set.autoplay": "Riproduci automaticamente GIF / WebP animate", "set.multi": "Apri più file in finestre separate",
-        "about.group": "DESKTOP MAC TOOLKIT", "about.by": "di Starbudweiser", "about.version": "Versione %@",
-    ]
+            ]
 }

@@ -25,6 +25,7 @@ enum Mat {
     static let chrome = dyn(0xf7f1e3, 0x1f1e1c)    // barre de titre et vignettes : surface claire du sable
     static let ink = dyn(0x2b2619, 0xf1ede6)
     static let onInk = dyn(0xf7f1e3, 0x1f1e1c)
+    static let rule = dyn(0xddd0b4, 0x34312c)
     static let muted = dyn(0x5c533d, 0x9a9488)
     static let accent = dyn(0xd9622b, 0xf08a52)   // « m » orange
     static func canvasBackground() -> NSColor {
