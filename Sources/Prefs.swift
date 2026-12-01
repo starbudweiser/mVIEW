@@ -20,17 +20,17 @@ func dyn(_ light: UInt32, _ dark: UInt32) -> NSColor {
 }
 
 enum Mat {
-    static let window = dyn(0xece3d0, 0x1f1e1c)
-    static let canvas = dyn(0xe6dcc4, 0x171614)
-    static let chrome = dyn(0xf7f1e3, 0x1f1e1c)    // barre de titre et vignettes : surface claire du sable
-    static let ink = dyn(0x2b2619, 0xf1ede6)
-    static let onInk = dyn(0xf7f1e3, 0x1f1e1c)
-    static let rule = dyn(0xddd0b4, 0x34312c)
-    static let muted = dyn(0x5c533d, 0x9a9488)
+    static let window = dyn(0xece3d0, 0x131316)
+    static let canvas = dyn(0xe6dcc4, 0x131316)
+    static let chrome = dyn(0xf7f1e3, 0x1c1c1f)    // barre de titre et vignettes : surface claire du sable
+    static let ink = dyn(0x2b2619, 0xf5f5f7)
+    static let onInk = dyn(0xf7f1e3, 0x131316)
+    static let rule = dyn(0xddd0b4, 0x303035)
+    static let muted = dyn(0x5c533d, 0x98989f)
     static let accent = dyn(0xd9622b, 0xf08a52)   // « m » orange
     static func canvasBackground() -> NSColor {
         switch Prefs.bg { case 1: return NSColor(srgbRed: 0.902, green: 0.863, blue: 0.769, alpha: 1)
-        case 2: return NSColor(srgbRed: 0.09, green: 0.086, blue: 0.078, alpha: 1)
+        case 2: return NSColor(srgbRed: 0x13 / 255, green: 0x13 / 255, blue: 0x16 / 255, alpha: 1)
         default: return canvas }
     }
     static func name(size: CGFloat, bold: Bool = true) -> NSAttributedString {
