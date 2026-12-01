@@ -30,11 +30,12 @@ final class ViewerController: NSWindowController, NSWindowDelegate, NSToolbarDel
     var info = FileInfo()
     private var gen = 0, needsSizing = true, dirStamp: Date?
     private var popover: NSPopover?
+    private let fileLabel = NSTextField(labelWithString: L.t("win.none"))
 
     init() {
         let w = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 900, height: 640), styleMask: [.titled, .closable, .miniaturizable, .resizable], backing: .buffered, defer: false)
         w.minSize = NSSize(width: 420, height: 320); w.isReleasedWhenClosed = false; w.backgroundColor = Mat.chrome; w.titlebarAppearsTransparent = NSApp.effectiveAppearance.bestMatch(from: [.darkAqua, .aqua]) != .darkAqua   // clair sable jusque dans la barre de titre
-        w.title = L.t("win.none"); w.tabbingMode = .disallowed
+        w.title = "mVIEW"; w.titleVisibility = .hidden; w.tabbingMode = .disallowed   // nom affiché par l'élément « name » de la barre
         super.init(window: w)
         w.delegate = self
         let box = NSView(); canvas.translatesAutoresizingMaskIntoConstraints = false; pill.translatesAutoresizingMaskIntoConstraints = false
@@ -86,7 +87,7 @@ final class ViewerController: NSWindowController, NSWindowDelegate, NSToolbarDel
         guard let u = url else { return }
         if !keepPage { page = 0 }
         gen += 1; let g = gen, p = page
-        window?.title = u.lastPathComponent; window?.representedURL = u
+        window?.title = u.lastPathComponent; window?.representedURL = u; fileLabel.stringValue = u.lastPathComponent; fileLabel.toolTip = u.path
         let apply: (Decoded?) -> Void = { [weak self] d in
             guard let s = self, s.gen == g else { return }
             guard let d = d else { s.canvas.clear(L.t("err.open")); s.pill.isHidden = true; return }
@@ -161,12 +162,26 @@ final class ViewerController: NSWindowController, NSWindowDelegate, NSToolbarDel
         ("zout", "minus.magnifyingglass", "tb.zoomOut", "", #selector(tbZoomOut)), ("fit", "arrow.up.left.and.arrow.down.right", "tb.fit", "", #selector(tbFit)), ("zin", "plus.magnifyingglass", "tb.zoomIn", "", #selector(tbZoomIn)),
         ("rotl", "rotate.left", "tb.rotL", "", #selector(tbRotL)), ("rotr", "rotate.right", "tb.rotR", "", #selector(tbRotR)),
         ("info", "info.circle", "tb.info", "", #selector(tbInfo(_:))), ("print", "printer", "tb.print", "", #selector(tbPrint))]
+    /// Nom de l'application (« m » orange) et, dessous, le fichier affiché.
+    private func nameItem(_ id: NSToolbarItem.Identifier) -> NSToolbarItem {
+        let name = NSTextField(labelWithAttributedString: Mat.name(size: 13))
+        fileLabel.font = .systemFont(ofSize: 11); fileLabel.textColor = Mat.muted; fileLabel.lineBreakMode = .byTruncatingMiddle
+        fileLabel.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
+        let stack = NSStackView(views: [name, fileLabel])
+        stack.orientation = .vertical; stack.alignment = .leading; stack.spacing = 0
+        stack.edgeInsets = NSEdgeInsets(top: 0, left: 4, bottom: 0, right: 12)
+        stack.widthAnchor.constraint(lessThanOrEqualToConstant: 240).isActive = true
+        let it = NSToolbarItem(itemIdentifier: id)
+        it.view = stack; it.label = "mVIEW"; it.isBordered = false; it.visibilityPriority = .high
+        return it
+    }
     func toolbarDefaultItemIdentifiers(_ t: NSToolbar) -> [NSToolbarItem.Identifier] {
         let n = { NSToolbarItem.Identifier($0) }
-        return [n("prev"), n("next"), .flexibleSpace, n("zout"), n("fit"), n("zin"), n("rotl"), n("rotr"), n("info"), n("print")]
+        return [n("name"), n("prev"), n("next"), .flexibleSpace, n("zout"), n("fit"), n("zin"), n("rotl"), n("rotr"), n("info"), n("print")]
     }
     func toolbarAllowedItemIdentifiers(_ t: NSToolbar) -> [NSToolbarItem.Identifier] { toolbarDefaultItemIdentifiers(t) }
     func toolbar(_ t: NSToolbar, itemForItemIdentifier id: NSToolbarItem.Identifier, willBeInsertedIntoToolbar: Bool) -> NSToolbarItem? {
+        if id.rawValue == "name" { return nameItem(id) }
         guard let d = Self.ids.first(where: { $0.0 == id.rawValue }) else { return nil }
         let it = NSToolbarItem(itemIdentifier: id)
         it.image = NSImage(systemSymbolName: d.1, accessibilityDescription: L.t(d.2)); it.label = L.t(d.2); it.toolTip = L.t(d.2)
