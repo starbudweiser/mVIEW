@@ -14,6 +14,7 @@ enum About {
     private static func make() -> NSWindow {
         let w = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 340, height: 300), styleMask: [.titled, .closable], backing: .buffered, defer: false)
         w.isReleasedWhenClosed = false; w.backgroundColor = Mat.window; w.title = L.t("menu.about")
+        w.sable()
         let icon = NSImageView(image: NSApp.applicationIconImage); icon.widthAnchor.constraint(equalToConstant: 84).isActive = true; icon.heightAnchor.constraint(equalToConstant: 84).isActive = true
         let name = label("", size: 20); name.attributedStringValue = Mat.name(size: 22); name.alignment = .center
         let v = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "1.0"

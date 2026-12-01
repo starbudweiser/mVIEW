@@ -189,7 +189,7 @@ enum SettingsWindow {
 
     private static func make() -> NSWindow {
         let w = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 600, height: 470), styleMask: [.titled, .closable], backing: .buffered, defer: false)
-        w.isReleasedWhenClosed = false; w.title = L.t("set.title"); w.backgroundColor = Mat.window
+        w.isReleasedWhenClosed = false; w.title = L.t("set.title"); w.backgroundColor = Mat.window; w.titlebarAppearsTransparent = NSApp.effectiveAppearance.bestMatch(from: [.darkAqua, .aqua]) != .darkAqua   // clair sable jusque dans la barre de titre
         let views = [general(), assoc(), updates()]
         let container = NSView(); container.translatesAutoresizingMaskIntoConstraints = false
         func pick(_ i: Int) {

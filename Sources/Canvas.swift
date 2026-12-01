@@ -81,7 +81,8 @@ final class CanvasView: NSView {
 
     // MARK: dessin
     override func draw(_ r: NSRect) {
-        Mat.canvasBackground().setFill(); r.fill()
+        // En clair, le fond s'arrête à la vue : la barre de titre garde la surface claire de la fenêtre.
+        Mat.canvasBackground().setFill(); (effectiveAppearance.bestMatch(from: [.darkAqua, .aqua]) == .darkAqua ? r : r.intersection(bounds)).fill()
         guard let img = img, let ctx = NSGraphicsContext.current?.cgContext else { drawMessage(); return }
         let s = size, ps = currentScale / backing
         let vc = CGPoint(x: bounds.midX, y: bounds.midY)

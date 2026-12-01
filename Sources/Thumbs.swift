@@ -47,7 +47,7 @@ final class ThumbStrip: NSScrollView {
 
     override init(frame f: NSRect) {
         super.init(frame: f)
-        hasHorizontalScroller = false; hasVerticalScroller = false; drawsBackground = true; backgroundColor = Mat.window
+        hasHorizontalScroller = false; hasVerticalScroller = false; drawsBackground = true; backgroundColor = Mat.chrome
         documentView = doc; contentView.postsBoundsChangedNotifications = true
         NotificationCenter.default.addObserver(forName: NSView.boundsDidChangeNotification, object: contentView, queue: .main) { [weak self] _ in MainActor.assumeIsolated { self?.doc.needsDisplay = true } }
     }

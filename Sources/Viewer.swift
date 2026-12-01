@@ -33,7 +33,7 @@ final class ViewerController: NSWindowController, NSWindowDelegate, NSToolbarDel
 
     init() {
         let w = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 900, height: 640), styleMask: [.titled, .closable, .miniaturizable, .resizable], backing: .buffered, defer: false)
-        w.minSize = NSSize(width: 420, height: 320); w.isReleasedWhenClosed = false; w.backgroundColor = Mat.window
+        w.minSize = NSSize(width: 420, height: 320); w.isReleasedWhenClosed = false; w.backgroundColor = Mat.chrome; w.titlebarAppearsTransparent = NSApp.effectiveAppearance.bestMatch(from: [.darkAqua, .aqua]) != .darkAqua   // clair sable jusque dans la barre de titre
         w.title = L.t("win.none"); w.tabbingMode = .disallowed
         super.init(window: w)
         w.delegate = self
