@@ -17,7 +17,7 @@ if [ -n "${DEV:-}" ]; then
   /usr/libexec/PlistBuddy -c "Set :CFBundleIdentifier fr.stephan.mview.dev" -c "Set :CFBundleName mVIEW Dev" -c "Set :CFBundleDisplayName mVIEW Dev" "$APP/Contents/Info.plist"
   for l in fr en es it; do echo 'CFBundleDisplayName = "mVIEW Dev";' > "$APP/Contents/Resources/$l.lproj/InfoPlist.strings"; done
 fi
-SIGN="/Volumes/SKYRIM/TOOLS/MAC/_tools/sign_app.sh"
+SIGN="/Volumes/OWC 6To/TAF/DEV/_TOOLS/sign_app.sh"
 if [ -x "$SIGN" ]; then "$SIGN" "$APP"; else codesign --force --deep -s - "$APP"; fi
 if [ -z "${NO_INSTALL:-}" ] && [ -z "${DEV:-}" ]; then
   mkdir -p "$DEST"; pkill -x mVIEW 2>/dev/null || true
