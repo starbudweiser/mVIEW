@@ -32,7 +32,7 @@ Aucune base. Préférences dans `UserDefaults` ; dernier dossier/fenêtres resta
 Flat Mat clair/sombre (tokens Socle, accent encre, « m » orange `#d9622b` / `#f08a52` dans les titres et textes, jamais dans les menus). Icône Dock : à créer via iCONIQ.
 
 ## Build / livraison
-`build.sh` (signature « sKYCRASH Local Signing », via `_tools/sign_app.sh`), entrée dans `build_all.sh`, version dev `.dev`, `release.sh` + notarisation seulement sur « compile, notarise et pousse ». Dépôt GitHub `starbudweiser/mVIEW` (privé au départ).
+`build.sh` (signature Developer ID, via `DEV/_TOOLS/sign_app.sh`), entrée dans `build_all.sh`, version dev `.dev`, `release.sh` + notarisation seulement sur « compile, notarise et pousse ». Dépôt GitHub `starbudweiser/mVIEW` (privé au départ).
 
 ## Étapes
 1. Squelette + une fenêtre + dossier + zoom/rotation. 2. Formats animés + PDF. 3. Multi-fenêtre (mosaïque, liaison). 4. Infos, vignettes, impression, réglages. 5. 4 langues, À propos, mise à jour auto, icône. 6. Tests, build local.
